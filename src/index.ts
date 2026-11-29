@@ -52,9 +52,20 @@ function parseVehicleType(input: string): VehicleType | null {
   return null;
 }
 
-// Cost & formatting helpers (replace/sync with Jihad's feat/cost-operators PR if customized)
+// Cost & formatting helpers (Jihad Musaddad - feat/cost-operators)
 function calculateParkingFee(vehicleType: VehicleType, hours: number): number {
-  return HOURLY_RATES[vehicleType] * hours;
+  let totalFee: number = HOURLY_RATES[vehicleType] * hours;
+  // Long-stay discount: 10% off for parking 5 hours or more
+  if (hours >= 5) {
+    totalFee -= totalFee * 0.1;
+    }
+
+  // Overnight surcharge: +Rp 5.000 for parking more than 12 hours
+  if (hours > 12) {
+    totalFee += 5000;
+  }
+
+  return totalFee;
 }
 
 function formatRupiah(amount: number): string {
