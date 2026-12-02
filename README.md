@@ -5,7 +5,7 @@ A TypeScript console application designed to help manage vehicle parking data in
 ## Application Features
 
 - **Create:** Adds new vehicle data (Menu [1] Vehicle Check-In).
-- **Read:** Displays all vehicle data and the details of a record by ID (Menu [3] View Parked Vehicles List and Menu [5] Parking Summary & Revenue Report).
+- **Read:** Displays all active parked vehicles and a parking summary & revenue report (Menu [3] View Parked Vehicles List and Menu [5] Parking Summary & Revenue Report).
 - **Update:** Updates vehicle information by ID (Menu [2] Vehicle Check-Out).
 - **Delete:** Deletes vehicle data by ID with confirmation.
 - **Search:** Searches vehicle data by keyword and additional filters (Menu [4] Search Vehicle by License Plate).
@@ -17,9 +17,10 @@ A TypeScript console application designed to help manage vehicle parking data in
 | 1 | Repository setup, README, initial report | Done |
 | 2 | `ParkingRecord` data structure, main menu (`while` + `switch`), flowchart | Done |
 | 3 | [1] Vehicle Check-In, input validation, fee calculation | Done |
-| 4-6 | Check-Out, parked vehicles list, search, revenue report | In progress |
+| 4 | [3] View Parked Vehicles List, [5] Parking Summary & Revenue Report, ISO 5807 flowchart | Done |
+| 5-6 | [2] Vehicle Check-Out, record deletion, [4] Search Vehicle by License Plate | In progress |
 
-Options [2] to [5] currently show a placeholder message and will be implemented in the next progresses.
+Options [2] and [4] currently show a placeholder message and will be implemented in the next progresses.
 
 ## Vehicle Check-In (Option 1)
 
@@ -31,6 +32,17 @@ The following validations run before a record is saved:
 - The duration (hours) must be a number greater than 0.
 
 After a successful check-in, a receipt is printed and the slot status on the main menu is updated.
+
+## View Parked Vehicles List (Option 3)
+
+- Filters `parkingRecords` for vehicles that are currently parked (`isParked === true`).
+- Displays an aligned console table showing `ID`, `License Plate`, `Type`, `Hours`, and `Est. Fee` formatted in Rupiah, followed by the total active vehicle count.
+- Displays an informational message when no vehicles are currently parked.
+
+## Parking Summary & Revenue Report (Option 5)
+
+- Aggregates all stored transactions to report slot occupancy (`occupied/50` and occupancy percentage), active vs. checked-out counts, and vehicle counts by category (`Motorcycle`, `Car`, `Truck`).
+- Calculates average parking duration, average fee, and total revenue in Rupiah (safely defaulting averages to `0` when no records exist).
 
 ## Parking Rates
 
