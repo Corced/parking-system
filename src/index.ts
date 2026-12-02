@@ -231,8 +231,70 @@ function handleSearchPlatePlaceholder(): void {
   console.log("\n[INFO] Option 4 selected: Search Vehicle by License Plate (Module ready for Progress 6).");
 }
 
-function handleRevenueReportPlaceholder(): void {
-  console.log("\n[INFO] Option 5 selected: Parking Summary & Revenue Report (Module ready for Progress 4).");
+// Option [5] — Parking Summary & Revenue Report (Progress 4)
+function handleRevenueReport(): void {
+  console.log("\n--- [5] PARKING SUMMARY & REVENUE REPORT ---");
+
+  let activeCount: number = 0;
+  let checkedOutCount: number = 0;
+  let motorcycleCount: number = 0;
+  let carCount: number = 0;
+  let truckCount: number = 0;
+  let totalHours: number = 0;
+  let totalRevenue: number = 0;
+
+  // 1. Loop through all records using for...of to tally statistics
+  for (const record of parkingRecords) {
+    if (record.isParked) {
+      activeCount++;
+    } else {
+      checkedOutCount++;
+    }
+
+    if (record.vehicleType === "Motorcycle") {
+      motorcycleCount++;
+    } else if (record.vehicleType === "Car") {
+      carCount++;
+    } else if (record.vehicleType === "Truck") {
+      truckCount++;
+    }
+
+    totalHours += record.hours;
+    totalRevenue += record.totalFee;
+  }
+
+  // 2. Safe calculations (guard against division by zero -> 0 instead of NaN)
+  const totalRecords: number = parkingRecords.length;
+  const availableSlots: number = PARKING_CAPACITY - activeCount;
+  const occupancyRate: number = (activeCount / PARKING_CAPACITY) * 100;
+  const averageDuration: number = totalRecords > 0 ? totalHours / totalRecords : 0;
+  const averageFee: number = totalRecords > 0 ? Math.round(totalRevenue / totalRecords) : 0;
+
+  // 3. Display clean formatted summary
+  const separator: string = "------------------------------------------";
+  console.log(separator);
+  console.log("CAPACITY & OCCUPANCY");
+  console.log(`Total Capacity     : ${PARKING_CAPACITY} slots`);
+  console.log(`Currently Parked   : ${activeCount} vehicle(s)`);
+  console.log(`Available Slots    : ${availableSlots} slot(s)`);
+  console.log(`Occupancy Rate     : ${occupancyRate.toFixed(1)}%`);
+  console.log(separator);
+  console.log("TRANSACTION & VEHICLE BREAKDOWN");
+  console.log(`Total Transactions : ${totalRecords} (${activeCount} Active, ${checkedOutCount} Checked-Out)`);
+  console.log(`  - Motorcycle     : ${motorcycleCount}`);
+  console.log(`  - Car            : ${carCount}`);
+  console.log(`  - Truck          : ${truckCount}`);
+  console.log(separator);
+  console.log("DURATION & REVENUE SUMMARY");
+  console.log(`Total Duration     : ${totalHours} hour(s)`);
+  console.log(`Average Duration   : ${averageDuration.toFixed(1)} hour(s)`);
+  console.log(`Average Fee        : ${formatRupiah(averageFee)}`);
+  console.log(`Total Revenue      : ${formatRupiah(totalRevenue)}`);
+  console.log(separator);
+
+  if (totalRecords === 0) {
+    console.log("[INFO] No parking transactions have been recorded yet.");
+  }
 }
 
 // ============================================================================
@@ -265,7 +327,7 @@ async function runMainMenu(): Promise<void> {
         handleSearchPlatePlaceholder();
         break;
       case 5:
-        handleRevenueReportPlaceholder();
+        handleRevenueReport();
         break;
       case 0:
         console.log("\n[EXIT] Thank you for using the Parking Management System. Goodbye!");
