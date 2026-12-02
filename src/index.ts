@@ -186,8 +186,45 @@ function handleCheckOutPlaceholder(): void {
   console.log("\n[INFO] Option 2 selected: Vehicle Check-Out (Module ready for Progress 4-5).");
 }
 
-function handleViewActivePlaceholder(): void {
-  console.log("\n[INFO] Option 3 selected: View Parked Vehicles List (Module ready for Progress 4).");
+// Option [3] — Read Feature (Progress 4)
+function handleViewActiveVehicles(): void {
+  console.log("\n--- [3] PARKED VEHICLES LIST ---");
+
+  // 1. Keep only vehicles that are still parked
+  const activeVehicles: ParkingRecord[] = parkingRecords.filter((r) => r.isParked);
+
+  // 2. Empty state
+  if (activeVehicles.length === 0) {
+    console.log("[INFO] No vehicles are currently parked.");
+    return;
+  }
+
+  // 3. Table header
+  const separator: string = "-".repeat(66);
+  console.log(separator);
+  console.log(
+    "ID".padEnd(6) +
+      "License Plate".padEnd(18) +
+      "Vehicle Type".padEnd(15) +
+      "Hours".padEnd(8) +
+      "Estimated Fee".padStart(19)
+  );
+  console.log(separator);
+
+  // 4. One row per active vehicle
+  for (const record of activeVehicles) {
+    console.log(
+      String(record.id).padEnd(6) +
+        record.plateNumber.padEnd(18) +
+        record.vehicleType.padEnd(15) +
+        String(record.hours).padEnd(8) +
+        formatRupiah(record.totalFee).padStart(19)
+    );
+  }
+
+  // 5. Footer
+  console.log(separator);
+  console.log(`Total parked vehicles: ${activeVehicles.length}`);
 }
 
 function handleSearchPlatePlaceholder(): void {
@@ -222,7 +259,7 @@ async function runMainMenu(): Promise<void> {
         handleCheckOutPlaceholder();
         break;
       case 3:
-        handleViewActivePlaceholder();
+        handleViewActiveVehicles();
         break;
       case 4:
         handleSearchPlatePlaceholder();
