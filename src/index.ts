@@ -200,8 +200,7 @@ async function handleVehicleCheckOut(): Promise<void> {
   }
 
 // 3. Find the matching ACTIVE record using find()
-  //    The plate is checked first, then the Record ID. The ID is compared as
-  //    text, so "001" is never mistaken for Record ID 1.
+  // Check plate first, then fall back to exact Record ID match as text
   const queryPlate: string = query.toUpperCase();
 
   const record: ParkingRecord | undefined =
