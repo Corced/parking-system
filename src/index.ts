@@ -1,4 +1,4 @@
-﻿/// <reference types="node" />
+/// <reference types="node" />
 import * as readline from "readline";
 
 // ============================================================================
@@ -58,7 +58,7 @@ function calculateParkingFee(vehicleType: VehicleType, hours: number): number {
   // Long-stay discount: 10% off for parking 5 hours or more
   if (hours >= 5) {
     totalFee -= totalFee * 0.1;
-    }
+  }
 
   // Overnight surcharge: +Rp 5.000 for parking more than 12 hours
   if (hours > 12) {
@@ -90,6 +90,7 @@ function displayMainMenu(): void {
   console.log("[3] View Parked Vehicles List");
   console.log("[4] Search Vehicle by License Plate");
   console.log("[5] Parking Summary & Revenue Report");
+  console.log("[6] Delete / Cancel Parking Record");
   console.log("[0] Exit Application");
   console.log("==========================================");
 }
@@ -182,8 +183,68 @@ async function handleVehicleCheckIn(): Promise<void> {
   console.log("------------------------------------------");
 }
 
-function handleCheckOutPlaceholder(): void {
-  console.log("\n[INFO] Option 2 selected: Vehicle Check-Out (Module ready for Progress 4-5).");
+// Option [2] — Update Feature (Progress 5)
+async function handleVehicleCheckOut(): Promise<void> {
+  console.log("\n--- [2] VEHICLE CHECK-OUT ---");
+
+  // 1. Make sure at least one vehicle is still parked
+  if (!parkingRecords.some((r) => r.isParked)) {
+    console.log("[INFO] No active parked vehicles to check out.");
+    return;
+  }
+
+  // 2. Ask for a Record ID or License Plate
+  const query: string = await promptInput("Enter Record ID or License Plate: ");
+  if (query === "") {
+    console.log("[ERROR] Record ID or license plate cannot be empty.");
+    return;
+  }
+
+// 3. Find the matching ACTIVE record using find()
+  // Check plate first, then fall back to exact Record ID match as text
+  const queryPlate: string = query.toUpperCase();
+
+  const record: ParkingRecord | undefined =
+    parkingRecords.find((r) => r.isParked && r.plateNumber === queryPlate) ??
+    parkingRecords.find((r) => r.isParked && String(r.id) === query);
+
+  if (record === undefined) {
+    console.log(`[ERROR] No active vehicle found for "${query}". It may not exist or has already been checked out.`);
+    return;
+  }
+
+  console.log(`\nVehicle found: ${record.plateNumber} (${record.vehicleType}), estimated ${record.hours} hour(s).`);
+
+  // 4. Optionally update the final duration (Enter = keep the estimate)
+  while (true) {
+    const rawHours: string = await promptInput(`Enter final duration in hours (press Enter to keep ${record.hours}): `);
+
+    if (rawHours === "") {
+      break;
+    }
+
+    const parsedHours: number = Number(rawHours);
+    if (!Number.isFinite(parsedHours) || parsedHours <= 0) {
+      console.log(`[ERROR] Invalid duration "${rawHours}". Enter a number greater than 0, or press Enter to keep ${record.hours}.`);
+      continue;
+    }
+
+    record.hours = parsedHours;
+    record.totalFee = calculateParkingFee(record.vehicleType, parsedHours);
+    break;
+  }
+
+  // 5. Free the slot and print the check-out receipt
+  record.isParked = false;
+
+  console.log("\n[SUCCESS] Vehicle checked out successfully!");
+  console.log("------------------------------------------");
+  console.log(`Record ID    : ${record.id}`);
+  console.log(`License Plate: ${record.plateNumber}`);
+  console.log(`Vehicle Type : ${record.vehicleType}`);
+  console.log(`Final Hours  : ${record.hours} hour(s)`);
+  console.log(`Final Fee    : ${formatRupiah(record.totalFee)}`);
+  console.log("------------------------------------------");
 }
 
 // Option [3] — Read Feature (Progress 4)
@@ -297,6 +358,59 @@ function handleRevenueReport(): void {
   }
 }
 
+// Option [6] — Delete Feature: Delete / Cancel Parking Record (Progress 5)
+async function handleDeleteRecord(): Promise<void> {
+  console.log("\n--- [6] DELETE / CANCEL PARKING RECORD ---");
+
+  if (parkingRecords.length === 0) {
+    console.log("[INFO] No parking records available to delete.");
+    return;
+  }
+
+  console.log("Stored Parking Records:");
+  console.log("-----------------------------------------------------------------------");
+  for (let i = 0; i < parkingRecords.length; i++) {
+    const rec: ParkingRecord = parkingRecords[i];
+    const statusLabel: string = rec.isParked ? "Parked" : "Checked Out";
+    console.log(
+      `ID: ${String(rec.id).padEnd(4)}| Plate: ${rec.plateNumber.padEnd(13)}| ${rec.vehicleType.padEnd(10)}| ${statusLabel.padEnd(11)}| ${formatRupiah(rec.totalFee)}`
+    );
+  }
+  console.log("-----------------------------------------------------------------------");
+
+  const rawId: string = await promptInput("Enter Record ID to delete: ");
+  const targetId: number = Number(rawId);
+
+  if (rawId === "" || Number.isNaN(targetId) || targetId <= 0) {
+    console.log(`[ERROR] Invalid Record ID "${rawId}". Please enter a valid positive number.`);
+    return;
+  }
+
+  const targetIndex: number = parkingRecords.findIndex((r) => r.id === targetId);
+  if (targetIndex === -1) {
+    console.log(`[ERROR] Record with ID "${targetId}" was not found.`);
+    return;
+  }
+
+  const targetRecord: ParkingRecord = parkingRecords[targetIndex];
+  console.log("\nSelected Record Details:");
+  console.log(`  Record ID    : ${targetRecord.id}`);
+  console.log(`  License Plate: ${targetRecord.plateNumber}`);
+  console.log(`  Vehicle Type : ${targetRecord.vehicleType}`);
+  console.log(`  Status       : ${targetRecord.isParked ? "Parked" : "Checked Out"}`);
+  console.log(`  Total Fee    : ${formatRupiah(targetRecord.totalFee)}`);
+
+  const confirm: string = await promptInput("\nAre you sure you want to delete this record? (Y/N): ");
+  if (confirm.toUpperCase() === "Y") {
+    const [deletedRecord] = parkingRecords.splice(targetIndex, 1);
+    console.log(
+      `\n[SUCCESS] Record ID ${deletedRecord.id} (${deletedRecord.plateNumber}) has been deleted.`
+    );
+  } else {
+    console.log("\n[INFO] Deletion cancelled. Record was not removed.");
+  }
+}
+
 // ============================================================================
 // 4. MAIN MENU LOOP & BRANCHING (Chapter III - Table 3.1 Rows 1 & 2)
 // ============================================================================
@@ -305,11 +419,11 @@ async function runMainMenu(): Promise<void> {
   while (isRunning) {
     displayMainMenu();
 
-    const rawChoice: string = await promptInput("Select menu (0-5): ");
+    const rawChoice: string = await promptInput("Select menu (0-6): ");
     const menuChoice: number = Number(rawChoice);
 
     if (rawChoice === "" || Number.isNaN(menuChoice)) {
-      console.log(`\n[ERROR] Invalid input "${rawChoice}". Please enter a number between 0 and 5.`);
+      console.log(`\n[ERROR] Invalid input "${rawChoice}". Please enter a number between 0 and 6.`);
       continue;
     }
 
@@ -318,7 +432,7 @@ async function runMainMenu(): Promise<void> {
         await handleVehicleCheckIn();
         break;
       case 2:
-        handleCheckOutPlaceholder();
+        await handleVehicleCheckOut();
         break;
       case 3:
         handleViewActiveVehicles();
@@ -329,12 +443,15 @@ async function runMainMenu(): Promise<void> {
       case 5:
         handleRevenueReport();
         break;
+      case 6:
+        await handleDeleteRecord();
+        break;
       case 0:
         console.log("\n[EXIT] Thank you for using the Parking Management System. Goodbye!");
         isRunning = false;
         break;
       default:
-        console.log(`\n[ERROR] Option "${menuChoice}" is not available. Please choose a number from 0-5.`);
+        console.log(`\n[ERROR] Option "${menuChoice}" is not available. Please choose a number from 0-6.`);
         break;
     }
   }
