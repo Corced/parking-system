@@ -182,69 +182,8 @@ async function handleVehicleCheckIn(): Promise<void> {
   console.log("------------------------------------------");
 }
 
-// Option [2] — Update Feature (Progress 5)
-async function handleVehicleCheckOut(): Promise<void> {
-  console.log("\n--- [2] VEHICLE CHECK-OUT ---");
-
-  // 1. Make sure at least one vehicle is still parked
-  if (!parkingRecords.some((r) => r.isParked)) {
-    console.log("[INFO] No active parked vehicles to check out.");
-    return;
-  }
-
-  // 2. Ask for a Record ID or License Plate
-  const query: string = await promptInput("Enter Record ID or License Plate: ");
-  if (query === "") {
-    console.log("[ERROR] Record ID or license plate cannot be empty.");
-    return;
-  }
-
-  // 3. Find the matching ACTIVE record using find()
-  const isIdQuery: boolean = /^\d+$/.test(query);
-  const queryId: number = Number(query);
-  const queryPlate: string = query.toUpperCase();
-
-  const record: ParkingRecord | undefined = parkingRecords.find(
-    (r) => r.isParked && ((isIdQuery && r.id === queryId) || r.plateNumber === queryPlate)
-  );
-
-  if (record === undefined) {
-    console.log(`[ERROR] No active vehicle found for "${query}". It may not exist or has already been checked out.`);
-    return;
-  }
-
-  console.log(`\nVehicle found: ${record.plateNumber} (${record.vehicleType}), estimated ${record.hours} hour(s).`);
-
-  // 4. Optionally update the final duration (Enter = keep the estimate)
-  while (true) {
-    const rawHours: string = await promptInput(`Enter final duration in hours (press Enter to keep ${record.hours}): `);
-
-    if (rawHours === "") {
-      break;
-    }
-
-    const parsedHours: number = Number(rawHours);
-    if (!Number.isFinite(parsedHours) || parsedHours <= 0) {
-      console.log(`[ERROR] Invalid duration "${rawHours}". Enter a number greater than 0, or press Enter to keep ${record.hours}.`);
-      continue;
-    }
-
-    record.hours = parsedHours;
-    record.totalFee = calculateParkingFee(record.vehicleType, parsedHours);
-    break;
-  }
-
-  // 5. Free the slot and print the check-out receipt
-  record.isParked = false;
-
-  console.log("\n[SUCCESS] Vehicle checked out successfully!");
-  console.log("------------------------------------------");
-  console.log(`Record ID    : ${record.id}`);
-  console.log(`License Plate: ${record.plateNumber}`);
-  console.log(`Vehicle Type : ${record.vehicleType}`);
-  console.log(`Final Hours  : ${record.hours} hour(s)`);
-  console.log(`Final Fee    : ${formatRupiah(record.totalFee)}`);
-  console.log("------------------------------------------");
+function handleCheckOutPlaceholder(): void {
+  console.log("\n[INFO] Option 2 selected: Vehicle Check-Out (Module ready for Progress 4-5).");
 }
 
 // Option [3] — Read Feature (Progress 4)
@@ -379,7 +318,7 @@ async function runMainMenu(): Promise<void> {
         await handleVehicleCheckIn();
         break;
       case 2:
-        await handleVehicleCheckOut();
+        handleCheckOutPlaceholder();
         break;
       case 3:
         handleViewActiveVehicles();
