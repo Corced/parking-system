@@ -199,14 +199,14 @@ async function handleVehicleCheckOut(): Promise<void> {
     return;
   }
 
-  // 3. Find the matching ACTIVE record using find()
-  const isIdQuery: boolean = /^\d+$/.test(query);
-  const queryId: number = Number(query);
+// 3. Find the matching ACTIVE record using find()
+  //    The plate is checked first, then the Record ID. The ID is compared as
+  //    text, so "001" is never mistaken for Record ID 1.
   const queryPlate: string = query.toUpperCase();
 
-  const record: ParkingRecord | undefined = parkingRecords.find(
-    (r) => r.isParked && ((isIdQuery && r.id === queryId) || r.plateNumber === queryPlate)
-  );
+  const record: ParkingRecord | undefined =
+    parkingRecords.find((r) => r.isParked && r.plateNumber === queryPlate) ??
+    parkingRecords.find((r) => r.isParked && String(r.id) === query);
 
   if (record === undefined) {
     console.log(`[ERROR] No active vehicle found for "${query}". It may not exist or has already been checked out.`);
