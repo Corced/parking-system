@@ -18,9 +18,14 @@ A TypeScript console application designed to help manage vehicle parking data in
 | 2 | `ParkingRecord` data structure, main menu (`while` + `switch`), flowchart | Done |
 | 3 | [1] Vehicle Check-In, input validation, fee calculation | Done |
 | 4 | [3] View Parked Vehicles List, [5] Parking Summary & Revenue Report, ISO 5807 flowchart | Done |
-| 5-6 | [2] Vehicle Check-Out, record deletion, [4] Search Vehicle by License Plate | In progress |
+| 5 | [2] Vehicle Check-Out (`handleVehicleCheckOut`), [6] Delete / Cancel Parking Record (`handleDeleteRecord`) | Done |
+| 6 | [4] Search Vehicle by License Plate | In progress |
 
-Options [2] and [4] currently show a placeholder message and will be implemented in the next progresses.
+Option [4] currently shows a placeholder message and will be implemented in Progress 6.
+
+### Progress 5 Completed Checklist
+- [x] **[2] Vehicle Check-Out (`handleVehicleCheckOut`)** — Lookup active vehicle by ID/plate (`find`/`findIndex`), optional duration & fee recalculation, release parking slot (`isParked = false`), and print check-out receipt (Progress 5)
+- [x] **[6] Delete / Cancel Parking Record (`handleDeleteRecord`)** — List stored records with indexed `for` loop, locate record via `findIndex()`, confirm (`Y/N`), and remove via `splice()` (Progress 5) 
 
 ## Vehicle Check-In (Option 1)
 
