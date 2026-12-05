@@ -1,4 +1,4 @@
-/// <reference types="node" />
+﻿/// <reference types="node" />
 import * as readline from "readline";
 
 // ============================================================================
@@ -288,8 +288,111 @@ function handleViewActiveVehicles(): void {
   console.log(`Total parked vehicles: ${activeVehicles.length}`);
 }
 
-function handleSearchPlatePlaceholder(): void {
-  console.log("\n[INFO] Option 4 selected: Search Vehicle by License Plate (Module ready for Progress 6).");
+// Option [4] — Search Feature: Keyword + Secondary Filter (Progress 6)
+async function handleSearchPlate(): Promise<void> {
+  console.log("\n--- [4] SEARCH VEHICLE BY LICENSE PLATE ---");
+
+  if (parkingRecords.length === 0) {
+    console.log("[INFO] No parking records available to search.");
+    return;
+  }
+
+  // 1. Primary Keyword Input (License Plate, case-insensitive)
+  const rawKeyword: string = await promptInput(
+    "Enter License Plate keyword (or press Enter for all): "
+  );
+  const keyword: string = rawKeyword.toUpperCase();
+
+  // 2. Secondary Filter A: Vehicle Type
+  let typeFilter: VehicleType | "ALL" = "ALL";
+  while (true) {
+    const rawTypeFilter: string = await promptInput(
+      "Filter by Vehicle Type (Motorcycle / Car / Truck / All): "
+    );
+    if (rawTypeFilter === "" || rawTypeFilter.toLowerCase() === "all") {
+      typeFilter = "ALL";
+      break;
+    }
+    const parsed: VehicleType | null = parseVehicleType(rawTypeFilter);
+    if (parsed !== null) {
+      typeFilter = parsed;
+      break;
+    }
+    console.log(`[ERROR] Invalid filter "${rawTypeFilter}". Enter Motorcycle, Car, Truck, or All.`);
+  }
+
+  // 3. Secondary Filter B: Parking Status
+  let statusFilter: "PARKED" | "OUT" | "ALL" = "ALL";
+  while (true) {
+    const rawStatus: string = await promptInput(
+      "Filter by Status (Parked / Out / All): "
+    );
+    const normStatus: string = rawStatus.toLowerCase();
+    if (normStatus === "" || normStatus === "all") {
+      statusFilter = "ALL";
+      break;
+    }
+    if (normStatus === "parked") {
+      statusFilter = "PARKED";
+      break;
+    }
+    if (normStatus === "out" || normStatus === "checked out") {
+      statusFilter = "OUT";
+      break;
+    }
+    console.log(`[ERROR] Invalid status "${rawStatus}". Enter Parked, Out, or All.`);
+  }
+
+  // 4. Filter records using compound logical conditions (&&)
+  const matchedRecords: ParkingRecord[] = parkingRecords.filter((r) => {
+    const matchesPlate: boolean = keyword === "" || r.plateNumber.includes(keyword);
+    const matchesType: boolean = typeFilter === "ALL" || r.vehicleType === typeFilter;
+    const matchesStatus: boolean =
+      statusFilter === "ALL" ||
+      (statusFilter === "PARKED" && r.isParked) ||
+      (statusFilter === "OUT" && !r.isParked);
+
+    return matchesPlate && matchesType && matchesStatus;
+  });
+
+  // 5. Empty Search Result Handling
+  if (matchedRecords.length === 0) {
+    console.log("\n[INFO] No vehicles matched your search keyword and filter criteria.");
+    return;
+  }
+
+// 6. Display Aligned Search Results Table & Summary Footer
+  const separator: string = "-".repeat(78);
+  let matchedSubtotal: number = 0;
+
+  console.log(`\n${separator}`);
+  console.log(
+    "ID".padEnd(6) +
+      "License Plate".padEnd(18) +
+      "Vehicle Type".padEnd(15) +
+      "Hours".padEnd(8) +
+      "Status".padEnd(13) +
+      "Total Fee".padStart(18)
+  );
+  console.log(separator);
+
+  for (const record of matchedRecords) {
+    const statusText: string = record.isParked ? "Parked" : "Checked Out";
+    matchedSubtotal += record.totalFee;
+    console.log(
+      String(record.id).padEnd(6) +
+        record.plateNumber.padEnd(18) +
+        record.vehicleType.padEnd(15) +
+        String(record.hours).padEnd(8) +
+        statusText.padEnd(13) +
+        formatRupiah(record.totalFee).padStart(18)
+    );
+  }
+
+  console.log(separator);
+  console.log(
+    `Matching Records Found: ${matchedRecords.length} | Subtotal Fee: ${formatRupiah(matchedSubtotal)}`
+  );
 }
 
 // Option [5] — Parking Summary & Revenue Report (Progress 4)
@@ -438,7 +541,7 @@ async function runMainMenu(): Promise<void> {
         handleViewActiveVehicles();
         break;
       case 4:
-        handleSearchPlatePlaceholder();
+        await handleSearchPlate();
         break;
       case 5:
         handleRevenueReport();
