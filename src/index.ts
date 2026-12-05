@@ -361,15 +361,38 @@ async function handleSearchPlate(): Promise<void> {
     return;
   }
 
-  // 6. Display Matching Records & Result Count
-  console.log("\nMatching Vehicles:");
+// 6. Display Aligned Search Results Table & Summary Footer
+  const separator: string = "-".repeat(78);
+  let matchedSubtotal: number = 0;
+
+  console.log(`\n${separator}`);
+  console.log(
+    "ID".padEnd(6) +
+      "License Plate".padEnd(18) +
+      "Vehicle Type".padEnd(15) +
+      "Hours".padEnd(8) +
+      "Status".padEnd(13) +
+      "Total Fee".padStart(18)
+  );
+  console.log(separator);
+
   for (const record of matchedRecords) {
     const statusText: string = record.isParked ? "Parked" : "Checked Out";
+    matchedSubtotal += record.totalFee;
     console.log(
-      `[ID: ${record.id}] ${record.plateNumber} | ${record.vehicleType} | ${record.hours}h | ${statusText} | ${formatRupiah(record.totalFee)}`
+      String(record.id).padEnd(6) +
+        record.plateNumber.padEnd(18) +
+        record.vehicleType.padEnd(15) +
+        String(record.hours).padEnd(8) +
+        statusText.padEnd(13) +
+        formatRupiah(record.totalFee).padStart(18)
     );
   }
-  console.log(`\nTotal Matching Records: ${matchedRecords.length}`);
+
+  console.log(separator);
+  console.log(
+    `Matching Records Found: ${matchedRecords.length} | Subtotal Fee: ${formatRupiah(matchedSubtotal)}`
+  );
 }
 
 // Option [5] — Parking Summary & Revenue Report (Progress 4)
