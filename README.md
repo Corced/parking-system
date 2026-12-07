@@ -20,9 +20,8 @@ A TypeScript console application designed to help manage vehicle parking data in
 | 4 | [3] View Parked Vehicles List, [5] Parking Summary & Revenue Report, ISO 5807 flowchart | Done |
 | 5 | [2] Vehicle Check-Out (`handleVehicleCheckOut`), [6] Delete / Cancel Parking Record (`handleDeleteRecord`) | Done |
 | 6 | [4] Search Vehicle by License Plate (`handleSearchPlate`), keyword + secondary filters, aligned results table | Done |
-| 7 | Final code audit, Chapter I–III report finalization, GitHub contribution evidence, release to `main` | Done |
 
-All core CRUD and Search features (Options [1]–[6] and [0] Exit) and final documentation are complete.
+All core CRUD and Search features (Options [1]–[6] and [0] Exit) are now implemented.
 
 ### Progress 5 Completed Checklist
 - [x] **[2] Vehicle Check-Out (`handleVehicleCheckOut`)** — Lookup active vehicle by ID/plate (`find()`), optional duration & fee recalculation, release parking slot (`isParked = false`), and print check-out receipt (Progress 5)
@@ -31,10 +30,6 @@ All core CRUD and Search features (Options [1]–[6] and [0] Exit) and final doc
 ### Progress 6 Completed Checklist
 - [x] **[4] Search Vehicle by License Plate (`handleSearchPlate`)** — Case-insensitive partial license plate search combined with Vehicle Type (`Motorcycle` / `Car` / `Truck` / `All`) and Parking Status (`Parked` / `Out` / `All`) filters via `.filter()` (Progress 6)
 - [x] **Search Results Table & Summary** — Aligned 6-column console table (`ID`, `License Plate`, `Vehicle Type`, `Hours`, `Status`, `Total Fee`), empty/no-match state handling, match count, and subtotal fee footer (Progress 6)
-
-### Progress 7 Completed Checklist
-- [x] **Chapter II Flowchart & Code Audit** — Verified `Figure 2.1` (ISO 5807 symbols, binary decisions, and loop flow) and `Section 2.2` against `runMainMenu()` in `src/index.ts` (Progress 7)
-- [x] **Final Documentation & Release** — Finalized Chapters I–III, verified `README.md` setup instructions, and prepared release to `main` (Progress 7)
 
 ## Vehicle Check-In (Option 1)
 
